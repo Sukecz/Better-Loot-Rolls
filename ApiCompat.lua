@@ -30,6 +30,26 @@ function ApiCompat:IsForever()
     return WOW_PROJECT_CAMELOT ~= nil and WOW_PROJECT_ID == WOW_PROJECT_CAMELOT
 end
 
+function ApiCompat:GetPlayerDisplayName(name, firstNamesOnly)
+    if not name or name == "" then
+        return ns.L.UNKNOWN
+    end
+
+    if self:IsForever() then
+        if firstNamesOnly then
+            if NameUtil and NameUtil.SplitPlayerNameIntoParts then
+                return NameUtil.SplitPlayerNameIntoParts(name) or name
+            end
+            return name:match("^%S+") or name
+        end
+        return name
+    end
+
+    return type(Ambiguate) == "function" and Ambiguate(name, "short")
+        or name:match("^([^-]+)")
+        or name
+end
+
 function ApiCompat:IsSupported()
     if self:IsForever() then
         return type(C_LootHistory) == "table"

@@ -42,6 +42,11 @@ World of Warcraft/_forever_/Interface/AddOns/BetterLootRolls/
 After logging in, use `/blr` to toggle the window.
 A concise chat message points to `/blr options` on each login.
 
+Under `/blr options`, enable **Close window with Escape** to dismiss the roll
+window with Esc. On WoW Forever, **First names only** is on by default for
+winner summaries, expanded player rows, and hover details. Turn it off to show
+surnames. Click **Apply** to save your choices.
+
 ## Commands
 
 - `/blr` — toggle the roll window;

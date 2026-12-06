@@ -48,6 +48,10 @@ end
 function Options:Apply()
     ns.Database:Set("historyLimit", self.historyEdit:GetNumber())
     ns.Database:Set("autoShow", self.autoShow:GetChecked())
+    ns.Database:Set("closeOnEscape", self.closeOnEscape:GetChecked())
+    if self.firstNamesOnly then
+        ns.Database:Set("firstNamesOnly", self.firstNamesOnly:GetChecked())
+    end
     ns.Database:Set("scale", self.scaleSlider:GetValue())
     ns.Database:Set("opacity", self.opacitySlider:GetValue())
     ns.Database:PruneHistory()
@@ -58,6 +62,10 @@ end
 function Options:Refresh()
     self.historyEdit:SetNumber(ns.Database:Get("historyLimit"))
     self.autoShow:SetChecked(ns.Database:Get("autoShow"))
+    self.closeOnEscape:SetChecked(ns.Database:Get("closeOnEscape"))
+    if self.firstNamesOnly then
+        self.firstNamesOnly:SetChecked(ns.Database:Get("firstNamesOnly"))
+    end
     self.scaleSlider:SetValue(ns.Database:Get("scale"))
     self.opacitySlider:SetValue(ns.Database:Get("opacity"))
     self.scaleValue:SetText(FormatPercent(ns.Database:Get("scale")))
@@ -69,9 +77,11 @@ function Options:Initialize()
         return
     end
 
+    local isForever = ns.ApiCompat:IsForever()
+    local nameOptionHeight = isForever and 30 or 0
     local frame = CreateBackdropFrame("BetterLootRollsOptionsFrame", UIParent)
     self.frame = frame
-    frame:SetSize(400, 370)
+    frame:SetSize(400, 400 + nameOptionHeight)
     frame:SetPoint("CENTER")
     frame:SetFrameStrata("FULLSCREEN_DIALOG")
     frame:SetClampedToScreen(true)
@@ -106,15 +116,27 @@ function Options:Initialize()
     local historySection = CreateSection(frame, ns.L.ROLL_HISTORY)
     historySection:SetPoint("TOPLEFT", 14, -58)
     historySection:SetPoint("TOPRIGHT", -14, -58)
-    historySection:SetHeight(102)
+    historySection:SetHeight(132 + nameOptionHeight)
 
     local autoShow = CreateFrame("CheckButton", nil, historySection, "UICheckButtonTemplate")
     self.autoShow = autoShow
     autoShow:SetPoint("TOPLEFT", 7, -27)
     autoShow.text:SetText(ns.L.AUTO_SHOW)
 
+    local closeOnEscape = CreateFrame("CheckButton", nil, historySection, "UICheckButtonTemplate")
+    self.closeOnEscape = closeOnEscape
+    closeOnEscape:SetPoint("TOPLEFT", 7, -57)
+    closeOnEscape.text:SetText(ns.L.CLOSE_ON_ESCAPE)
+
+    if isForever then
+        local firstNamesOnly = CreateFrame("CheckButton", nil, historySection, "UICheckButtonTemplate")
+        self.firstNamesOnly = firstNamesOnly
+        firstNamesOnly:SetPoint("TOPLEFT", 7, -87)
+        firstNamesOnly.text:SetText(ns.L.FIRST_NAMES_ONLY)
+    end
+
     local historyLabel = historySection:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    historyLabel:SetPoint("TOPLEFT", 12, -62)
+    historyLabel:SetPoint("TOPLEFT", 12, -92 - nameOptionHeight)
     historyLabel:SetText(ns.L.HISTORY_LIMIT)
 
     local historyHint = historySection:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -125,7 +147,7 @@ function Options:Initialize()
     local historyEdit = CreateFrame("EditBox", nil, historySection, "InputBoxTemplate")
     self.historyEdit = historyEdit
     historyEdit:SetSize(55, 24)
-    historyEdit:SetPoint("TOPRIGHT", -13, -57)
+    historyEdit:SetPoint("TOPRIGHT", -13, -87 - nameOptionHeight)
     historyEdit:SetAutoFocus(false)
     historyEdit:SetNumeric(true)
     historyEdit:SetMaxLetters(3)
@@ -135,8 +157,8 @@ function Options:Initialize()
     end)
 
     local appearanceSection = CreateSection(frame, ns.L.APPEARANCE)
-    appearanceSection:SetPoint("TOPLEFT", 14, -170)
-    appearanceSection:SetPoint("TOPRIGHT", -14, -170)
+    appearanceSection:SetPoint("TOPLEFT", historySection, "BOTTOMLEFT", 0, -10)
+    appearanceSection:SetPoint("TOPRIGHT", historySection, "BOTTOMRIGHT", 0, -10)
     appearanceSection:SetHeight(146)
 
     local scaleLabel = appearanceSection:CreateFontString(nil, "OVERLAY", "GameFontHighlight")

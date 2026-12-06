@@ -30,6 +30,7 @@ assert(ns.Database:Get("opacity") == 1)
 assert(ns.Database:Get("width") == 140)
 assert(ns.Database:Get("height") == 800)
 assert(ns.Database:Get("autoShow") == false)
+assert(ns.Database:Get("firstNamesOnly") == true)
 assert(ns.Database:Get("windowShown") == true)
 assert(#ns.Database:GetHistory() == 100)
 
@@ -89,5 +90,8 @@ assert(#ns.Database:GetHistory() == 0)
 
 assert(ns.Database:SetCharacterKey(nil) == false)
 assert(#ns.Database:GetHistory() == 0)
+ns.Database:Set("firstNamesOnly", false)
+ns.Database:Initialize("Mage-TestRealm")
+assert(ns.Database:Get("firstNamesOnly") == false)
 
 print("test_database.lua: ok")

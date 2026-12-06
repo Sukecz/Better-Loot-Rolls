@@ -6,9 +6,10 @@ local ns = {
         UNKNOWN = "Unknown",
         WAITING = "Waiting",
     },
-    ApiCompat = {
-        GetChoiceTexture = function(_, choice)
-            return choice and ("texture:" .. choice) or nil
+    Database = {
+        Get = function(_, key)
+            assert(key == "firstNamesOnly")
+            return false
         end,
     },
 }
@@ -17,6 +18,10 @@ RAID_CLASS_COLORS = {
     MAGE = { r = 0.25, g = 0.78, b = 0.92 },
 }
 
+assert(loadfile("ApiCompat.lua"))("BetterLootRolls", ns)
+ns.ApiCompat.GetChoiceTexture = function(_, choice)
+    return choice and ("texture:" .. choice) or nil
+end
 assert(loadfile("MainWindow.lua"))("BetterLootRolls", ns)
 
 local sourceFile = assert(io.open("MainWindow.lua", "r"))

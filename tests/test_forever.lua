@@ -19,7 +19,7 @@ local encounters = {
 local oldDrop = {
     lootListKey = 1, startTime = 110, itemHyperlink = "item:1",
     rollInfos = {
-        { playerName = "Mage", playerGUID = "Player-1", playerClass = "MAGE",
+        { playerName = "Mage Sage", playerGUID = "Player-1", playerClass = "MAGE",
           state = 0, roll = 80, isSelf = true, isWinner = true },
         { playerName = "Rogue", playerGUID = "Player-2", playerClass = "ROGUE",
           state = 1, roll = 99 },
@@ -29,7 +29,7 @@ oldDrop.winner = oldDrop.rollInfos[1]
 local activeDrop = {
     lootListKey = 1, startTime = 210, itemHyperlink = "item:2",
     rollInfos = {
-        { playerName = "Mage", playerGUID = "Player-1", playerClass = "MAGE",
+        { playerName = "Mage Sage", playerGUID = "Player-1", playerClass = "MAGE",
           state = 4, isSelf = true },
         { playerName = "Rogue", playerGUID = "Player-2", playerClass = "ROGUE",
           state = 2 },
@@ -75,6 +75,9 @@ assert(history[1].itemLink == "item:2")
 assert(history[1].players[1].choice == "GREED")
 assert(history[1].players[1].isWinner and history[1].players[1].roll == 50)
 assert(ns.MainWindow:GetRecordSummary(history[1]) == "|TInterface\\Buttons\\UI-GroupLoot-Coin-Up:12:12|t Mage 50")
+assert(history[1].players[1].name == "Mage Sage")
+ns.Database:Set("firstNamesOnly", false)
+assert(ns.MainWindow:GetRecordSummary(history[1]) == "|TInterface\\Buttons\\UI-GroupLoot-Coin-Up:12:12|t Mage Sage 50")
 
 -- API sorting/encounter order may change without changing the completed roll.
 activeDrop.rollInfos = { activeDrop.rollInfos[2], activeDrop.rollInfos[1] }

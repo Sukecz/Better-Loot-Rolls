@@ -4,6 +4,12 @@ All notable changes to Better Loot Rolls will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- Optional Escape key dismissal for the main roll window.
+- First-name-only display on WoW Forever in winner summaries, expanded player
+  rows, and hover details, enabled by default with an option to show surnames.
+
 ## [0.2.0] - 2026-11-09
 
 ### Added

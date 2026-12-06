@@ -73,15 +73,8 @@ local function TruncateUtf8(text, maxCharacters)
     return text
 end
 
-local function GetCompactPlayerName(name)
-    if not name then
-        return ns.L.UNKNOWN
-    end
-
-    local shortName = type(Ambiguate) == "function" and Ambiguate(name, "short")
-        or string.match(name, "^([^-]+)")
-        or name
-    return TruncateUtf8(shortName, 9)
+local function GetPlayerDisplayName(name)
+    return ns.ApiCompat:GetPlayerDisplayName(name, ns.Database:Get("firstNamesOnly"))
 end
 
 local function GetCompactChoice(choice)
@@ -105,6 +98,7 @@ function MainWindow:CreatePlayerRow(card)
 
     row.name = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     row.name:SetJustifyH("LEFT")
+    row.name:SetWordWrap(false)
 
     row.choice = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     row.choice:SetJustifyH("LEFT")
@@ -261,7 +255,7 @@ function MainWindow:GetRecordSummary(record)
 
     for _, player in ipairs(record.players) do
         if player.isWinner then
-            local summary = GetCompactPlayerName(player.name)
+            local summary = TruncateUtf8(GetPlayerDisplayName(player.name), 9)
             local texture = ns.ApiCompat:GetChoiceTexture(player.choice)
             if texture then
                 summary = "|T" .. texture .. ":12:12|t " .. summary
@@ -358,9 +352,7 @@ function MainWindow:ShowRollTooltip(card)
     GameTooltip:SetOwner(card, "ANCHOR_RIGHT")
     GameTooltip:SetText(record.itemLink or ns.L.UNKNOWN)
     for _, player in ipairs(self:GetSortedPlayers(record)) do
-        local name = type(Ambiguate) == "function"
-            and Ambiguate(player.name or ns.L.UNKNOWN, "short")
-            or (player.name or ns.L.UNKNOWN):match("^([^-]+)")
+        local name = GetPlayerDisplayName(player.name)
         if player.isMe then
             name = name .. " " .. ns.L.YOU
         end
@@ -404,7 +396,7 @@ function MainWindow:RenderPlayerRow(row, player, rowIndex, cardWidth)
     row.roll:SetWidth(rollWidth)
 
     local prefix = player.isWinner and "|TInterface\\RaidFrame\\ReadyCheck-Ready:14:14|t " or ""
-    row.name:SetText(prefix .. GetCompactPlayerName(player.name))
+    row.name:SetText(prefix .. (player.label or GetPlayerDisplayName(player.name)))
     row.name:SetTextColor(GetClassColor(player.class))
 
     row.choice:SetText(GetCompactChoice(player.choice))
@@ -474,7 +466,7 @@ function MainWindow:RenderCard(card, record, topOffset, cardWidth, hideItemName)
         local row = card.playerRows[1] or self:CreatePlayerRow(card)
         card.playerRows[1] = row
         self:RenderPlayerRow(row, {
-            name = record.isDone and ns.L.ALL_PASSED or ns.L.WAITING,
+            label = record.isDone and ns.L.ALL_PASSED or ns.L.WAITING,
             choice = record.isDone and "PASS" or "WAITING",
         }, 1, cardWidth)
     else
@@ -574,10 +566,26 @@ function MainWindow:SaveGeometry()
     })
 end
 
+local function ApplyEscapeSetting(frame, enabled)
+    local frameName = frame:GetName()
+    for index, name in ipairs(UISpecialFrames) do
+        if name == frameName then
+            if not enabled then
+                table.remove(UISpecialFrames, index)
+            end
+            return
+        end
+    end
+    if enabled then
+        table.insert(UISpecialFrames, frameName)
+    end
+end
+
 function MainWindow:ApplySettings()
     local settings = ns.Database.data.settings
     local frame = self.frame
 
+    ApplyEscapeSetting(frame, settings.closeOnEscape)
     frame:SetScale(settings.scale)
     frame:SetAlpha(settings.opacity)
     frame:SetSize(settings.width, settings.height)
@@ -597,9 +605,9 @@ function MainWindow:Initialize()
         return
     end
 
-    local settings = ns.Database.data.settings
     local frame = CreateBackdropFrame("Frame", "BetterLootRollsFrame", UIParent)
     self.frame = frame
+    frame:Hide()
     SetBackdrop(frame, { 0.018, 0.022, 0.029, 0.96 })
     frame:SetFrameStrata("MEDIUM")
     frame:SetClampedToScreen(true)
@@ -761,9 +769,14 @@ function MainWindow:Initialize()
     frame:SetScript("OnShow", function()
         self:Refresh()
     end)
+    frame:SetScript("OnHide", function()
+        -- Hiding UIParent temporarily leaves this window's own shown state intact.
+        if not frame:IsShown() and ns.Database:Get("windowShown") then
+            ns.Database:Set("windowShown", false)
+        end
+    end)
 
     self:ApplySettings()
-    frame:Hide()
 end
 
 function MainWindow:Show()

@@ -115,6 +115,10 @@ function Database:Validate()
         defaults.height
     )
     settings.autoShow = settings.autoShow ~= false
+    settings.closeOnEscape = settings.closeOnEscape == true
+    if type(settings.firstNamesOnly) ~= "boolean" then
+        settings.firstNamesOnly = defaults.firstNamesOnly
+    end
     settings.windowShown = settings.windowShown == true
 
     if type(settings.position) ~= "table" then
