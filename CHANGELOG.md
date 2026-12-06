@@ -4,6 +4,8 @@ All notable changes to Better Loot Rolls will be documented in this file.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-06
+
 ### Added
 
 - Optional Escape key dismissal for the main roll window.
